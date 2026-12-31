@@ -39,6 +39,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Authentication
+
+There's a single admin account, checked directly against environment variables — no user table, no signup. Set in `.env.local` (dev) or as Dokploy environment variables (production):
+
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_EMAIL` | The one admin login email |
+| `ADMIN_PASSWORD` | The one admin login password (plain text in the env var — keep it out of version control, same as the DB URL) |
+| `SESSION_SECRET` | Random string (`openssl rand -hex 32`) used to sign the login session cookie. Changing it logs everyone out. |
+
+Every route except `/login` is protected by `src/proxy.ts`, which checks a signed, httpOnly session cookie (`src/lib/session.ts`) set by the `loginAction` Server Action (`src/app/actions/auth.ts`) on successful sign-in. There's no password hashing/database — this is intentionally a single shared admin credential, not a multi-user auth system.
+
 ## Docker
 
 Build and run the production image locally:
@@ -61,7 +73,10 @@ The container's entrypoint (`docker-entrypoint.sh`) runs `prisma db migrate --no
 1. In Dokploy, create a new **Application** (or **Compose**) resource pointing at this Git repository.
 2. Build type: **Dockerfile** (the repo includes a `Dockerfile` at the root), or **Docker Compose** using the included `docker-compose.yml`.
 3. Set the exposed container port to `3000`.
-4. Set the environment variable `DATABASE_URL` to the **internal** production connection string (the one only reachable from inside Dokploy's network) under the app's Environment settings. It is injected at container runtime and read at startup to run migrations before the server starts.
+4. Set these environment variables under the app's Environment settings (injected at container runtime):
+   - `DATABASE_URL` — the **internal** production connection string (the one only reachable from inside Dokploy's network). Read at startup to run migrations before the server starts.
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` — the production admin login.
+   - `SESSION_SECRET` — a random string, different from any value used elsewhere. Keep it stable across deploys.
 5. Deploy. Dokploy builds the image from the `Dockerfile`; the entrypoint applies migrations, then runs `node server.js` (the Next.js standalone server).
 
 ## Learn More

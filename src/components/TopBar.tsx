@@ -1,8 +1,13 @@
 "use client";
 
-import { Search, Bell, HelpCircle, Building2, ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { Search, Bell, HelpCircle, Building2, ChevronDown, LogOut } from "lucide-react";
+import { logoutAction } from "@/app/actions/auth";
 
-export default function TopBar() {
+export default function TopBar({ email }: { email: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const initials = email ? email.slice(0, 2).toUpperCase() : "AD";
+
   return (
     <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 sticky top-0 z-40">
       <div className="flex items-center gap-4">
@@ -36,15 +41,33 @@ export default function TopBar() {
           <HelpCircle size={20} className="text-gray-500" />
         </button>
         <div className="w-px h-8 bg-gray-200 mx-1" />
-        <button className="flex items-center gap-3 hover:bg-gray-50 rounded-lg p-1.5 pr-3 transition-colors">
-          <div className="w-9 h-9 rounded-full bg-[#1a7a4c] flex items-center justify-center text-white text-sm font-semibold">
-            IH
-          </div>
-          <div className="text-left">
-            <p className="text-sm font-medium leading-tight">Irfan Hossain</p>
-            <p className="text-xs text-gray-500">Admin</p>
-          </div>
-        </button>
+        <div className="relative">
+          <button
+            onClick={() => setMenuOpen((v) => !v)}
+            className="flex items-center gap-3 hover:bg-gray-50 rounded-lg p-1.5 pr-3 transition-colors"
+          >
+            <div className="w-9 h-9 rounded-full bg-[#1a7a4c] flex items-center justify-center text-white text-sm font-semibold">
+              {initials}
+            </div>
+            <div className="text-left">
+              <p className="text-sm font-medium leading-tight max-w-[160px] truncate">{email || "Admin"}</p>
+              <p className="text-xs text-gray-500">Admin</p>
+            </div>
+          </button>
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50">
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                  <LogOut size={16} />
+                  Sign out
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
