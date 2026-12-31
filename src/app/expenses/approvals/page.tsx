@@ -8,30 +8,13 @@ import {
   Eye,
   Search,
   Filter,
-  Building2,
-  Megaphone,
-  Plane,
-  Zap,
-  Monitor,
-  UtensilsCrossed,
-  Package,
-  Users,
 } from "lucide-react";
 import { useExpenses } from "@/context/ExpenseContext";
 import { useToast } from "@/components/ui/Toast";
 import Modal from "@/components/ui/Modal";
 import type { Expense, ExpenseStatus } from "@/types/expense";
-
-const categoryIconMap: Record<string, React.ReactNode> = {
-  "Office & Rent": <Building2 size={14} />,
-  "Salaries & Benefits": <Users size={14} />,
-  Marketing: <Megaphone size={14} />,
-  Travel: <Plane size={14} />,
-  Utilities: <Zap size={14} />,
-  "Software & Tools": <Monitor size={14} />,
-  "Meals & Entertainment": <UtensilsCrossed size={14} />,
-  Miscellaneous: <Package size={14} />,
-};
+import { formatBDT } from "@/lib/currency";
+import { getCategoryIcon } from "@/lib/categoryIcons";
 
 type TabStatus = "Pending" | "Approved" | "Rejected" | "All";
 
@@ -160,7 +143,7 @@ export default function ApprovalsPage() {
             <div className="divide-y divide-gray-50">
               {filtered.map((expense) => {
                 const cat = categories.find((c) => c.name === expense.category);
-                const icon = categoryIconMap[expense.category] || <Package size={14} />;
+                const icon = getCategoryIcon(cat?.icon, 14);
                 return (
                   <div key={expense.id} className="flex items-center gap-4 px-5 py-4 hover:bg-gray-50/50 transition-colors">
                     <div
@@ -178,7 +161,7 @@ export default function ApprovalsPage() {
                     </div>
                     <div className="text-right mr-4">
                       <p className="text-sm font-bold text-gray-900">
-                        ${expense.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                        {formatBDT(expense.amount)}
                       </p>
                       <p className="text-xs text-gray-500">{expense.category}</p>
                     </div>
@@ -231,7 +214,7 @@ export default function ApprovalsPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div><p className="text-xs text-gray-500">Title</p><p className="text-sm font-medium">{viewExpense.title}</p></div>
-              <div><p className="text-xs text-gray-500">Amount</p><p className="text-sm font-bold">${viewExpense.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}</p></div>
+              <div><p className="text-xs text-gray-500">Amount</p><p className="text-sm font-bold">{formatBDT(viewExpense.amount)}</p></div>
               <div><p className="text-xs text-gray-500">Category</p><p className="text-sm">{viewExpense.category}</p></div>
               <div><p className="text-xs text-gray-500">Date</p><p className="text-sm">{new Date(viewExpense.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p></div>
               <div><p className="text-xs text-gray-500">Submitted By</p><p className="text-sm">{viewExpense.submittedBy}</p></div>

@@ -11,29 +11,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { TrendingUp } from "lucide-react";
-
-const data = [
-  { date: "Dec 1", amount: 4200 },
-  { date: "Dec 3", amount: 5800 },
-  { date: "Dec 5", amount: 8500 },
-  { date: "Dec 7", amount: 7200 },
-  { date: "Dec 9", amount: 11200 },
-  { date: "Dec 11", amount: 9800 },
-  { date: "Dec 13", amount: 14500 },
-  { date: "Dec 15", amount: 13200 },
-  { date: "Dec 17", amount: 18450 },
-  { date: "Dec 19", amount: 16800 },
-  { date: "Dec 21", amount: 19200 },
-  { date: "Dec 23", amount: 20100 },
-  { date: "Dec 25", amount: 21500 },
-  { date: "Dec 27", amount: 22800 },
-  { date: "Dec 29", amount: 24680 },
-];
+import { useExpenses } from "@/context/ExpenseContext";
+import { formatBDT } from "@/lib/currency";
 
 const tabs = ["This Month", "Last Month", "Last 6 Months"];
 
 export default function ExpenseTrendChart() {
   const [activeTab, setActiveTab] = useState("This Month");
+  const { getMonthlyTrend } = useExpenses();
+  const data = getMonthlyTrend();
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 p-5">
@@ -82,7 +68,7 @@ export default function ExpenseTrendChart() {
               tick={{ fontSize: 12, fill: "#9ca3af" }}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(v) => `$${(v / 1000).toFixed(0)}K`}
+              tickFormatter={(v) => formatBDT(v, { compact: true })}
             />
             <Tooltip
               contentStyle={{
@@ -93,7 +79,7 @@ export default function ExpenseTrendChart() {
                 fontSize: "13px",
                 padding: "8px 12px",
               }}
-              formatter={(value: number) => [`$${value.toLocaleString()}.00`, ""]}
+              formatter={(value) => [formatBDT(Number(value)), ""]}
               labelStyle={{ color: "#9ca3af", fontSize: "11px" }}
             />
             <Area

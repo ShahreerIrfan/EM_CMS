@@ -1,37 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EezzyCorp CMS — Expense Management
 
-## Getting Started
+A Next.js (App Router) company management system, currently covering a fully functional **Expense Management** module (dashboard, add/list expenses, approvals workflow, dynamic category taxonomy) with BDT (৳) currency formatting.
 
-First, run the development server:
+## Getting Started (local development)
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Docker
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Build and run the production image locally:
+
+```bash
+docker build -t cms-frontend .
+docker run --rm -p 3000:3000 cms-frontend
+```
+
+Or with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+The app listens on port `3000` inside the container (configurable via the `PORT` env var) and uses Next.js's `output: "standalone"` build for a minimal production image.
+
+## Deploying with Dokploy
+
+1. In Dokploy, create a new **Application** (or **Compose**) resource pointing at this Git repository.
+2. Build type: **Dockerfile** (the repo includes a `Dockerfile` at the root), or **Docker Compose** using the included `docker-compose.yml`.
+3. Set the exposed container port to `3000`.
+4. No required environment variables at the moment — add any as needed (e.g. API keys) under the app's Environment settings; they are injected at container runtime.
+5. Deploy. Dokploy will build the image from the `Dockerfile` and run `node server.js` (the Next.js standalone server).
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# EM_CMS
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Dokploy Documentation](https://docs.dokploy.com)

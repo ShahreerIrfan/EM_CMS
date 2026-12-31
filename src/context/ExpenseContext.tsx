@@ -45,9 +45,10 @@ interface ExpenseContextType {
   deleteExpense: (id: string) => void;
   approveExpense: (id: string) => void;
   rejectExpense: (id: string, reason: string) => void;
-  addCategory: (category: Omit<Category, "id">) => void;
-  updateCategory: (id: string, updates: Partial<Category>) => void;
-  deleteCategory: (id: string) => void;
+  addCategory: (category: Omit<Category, "id">) => boolean;
+  updateCategory: (id: string, updates: Partial<Category>) => boolean;
+  deleteCategory: (id: string) => boolean;
+  isCategoryInUse: (id: string) => boolean;
   getExpensesByStatus: (status: ExpenseStatus) => Expense[];
   getExpensesByCategory: () => { name: string; value: number; color: string }[];
   getTotalByStatus: (status: ExpenseStatus) => number;
@@ -85,18 +86,58 @@ export function ExpenseProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const addCategory = useCallback((category: Omit<Category, "id">) => {
-    const id = `cat-${Date.now()}`;
-    setCategories((prev) => [...prev, { ...category, id }]);
+  const addCategory = useCallback((category: Omit<Category, "id">): boolean => {
+    let created = false;
+    setCategories((prev) => {
+      const exists = prev.some((c) => c.name.toLowerCase() === category.name.trim().toLowerCase());
+      if (exists) return prev;
+      created = true;
+      const id = `cat-${Date.now()}`;
+      return [...prev, { ...category, name: category.name.trim(), id }];
+    });
+    return created;
   }, []);
 
-  const updateCategory = useCallback((id: string, updates: Partial<Category>) => {
-    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
+  const updateCategory = useCallback((id: string, updates: Partial<Category>): boolean => {
+    let updated = false;
+    setCategories((prev) => {
+      const current = prev.find((c) => c.id === id);
+      if (!current) return prev;
+      const nextName = updates.name?.trim();
+      if (nextName) {
+        const duplicate = prev.some(
+          (c) => c.id !== id && c.name.toLowerCase() === nextName.toLowerCase()
+        );
+        if (duplicate) return prev;
+      }
+      updated = true;
+      if (nextName && nextName !== current.name) {
+        setExpenses((prevExpenses) =>
+          prevExpenses.map((e) => (e.category === current.name ? { ...e, category: nextName } : e))
+        );
+      }
+      return prev.map((c) => (c.id === id ? { ...c, ...updates, name: nextName ?? c.name } : c));
+    });
+    return updated;
   }, []);
 
-  const deleteCategory = useCallback((id: string) => {
-    setCategories((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  const isCategoryInUse = useCallback(
+    (id: string) => {
+      const cat = categories.find((c) => c.id === id);
+      if (!cat) return false;
+      return expenses.some((e) => e.category === cat.name);
+    },
+    [categories, expenses]
+  );
+
+  const deleteCategory = useCallback(
+    (id: string): boolean => {
+      if (isCategoryInUse(id)) return false;
+      setCategories((prev) => prev.filter((c) => c.id !== id));
+      return true;
+    },
+    [isCategoryInUse]
+  );
 
   const getExpensesByStatus = useCallback(
     (status: ExpenseStatus) => expenses.filter((e) => e.status === status),
@@ -146,6 +187,7 @@ export function ExpenseProvider({ children }: { children: ReactNode }) {
         addCategory,
         updateCategory,
         deleteCategory,
+        isCategoryInUse,
         getExpensesByStatus,
         getExpensesByCategory,
         getTotalByStatus,

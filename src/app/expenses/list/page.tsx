@@ -14,14 +14,6 @@ import {
   Download,
   ChevronLeft,
   ChevronRight,
-  Building2,
-  Megaphone,
-  Plane,
-  Zap,
-  Monitor,
-  UtensilsCrossed,
-  Package,
-  Users,
   X,
 } from "lucide-react";
 import { useExpenses } from "@/context/ExpenseContext";
@@ -29,19 +21,10 @@ import { useToast } from "@/components/ui/Toast";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Modal from "@/components/ui/Modal";
 import type { Expense } from "@/types/expense";
+import { formatBDT } from "@/lib/currency";
+import { getCategoryIcon } from "@/lib/categoryIcons";
 
 const ITEMS_PER_PAGE = 8;
-
-const categoryIconMap: Record<string, React.ReactNode> = {
-  "Office & Rent": <Building2 size={14} />,
-  "Salaries & Benefits": <Users size={14} />,
-  Marketing: <Megaphone size={14} />,
-  Travel: <Plane size={14} />,
-  Utilities: <Zap size={14} />,
-  "Software & Tools": <Monitor size={14} />,
-  "Meals & Entertainment": <UtensilsCrossed size={14} />,
-  Miscellaneous: <Package size={14} />,
-};
 
 function StatusBadge({ status }: { status: string }) {
   const styles =
@@ -257,8 +240,8 @@ export default function ExpenseListPage() {
                 </tr>
               ) : (
                 paginated.map((expense) => {
-                  const catIcon = categoryIconMap[expense.category] || <Package size={14} />;
                   const cat = categories.find((c) => c.name === expense.category);
+                  const catIcon = getCategoryIcon(cat?.icon, 14);
                   return (
                     <tr key={expense.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
                       <td className="px-5 py-3.5 text-sm text-gray-600">
@@ -277,7 +260,7 @@ export default function ExpenseListPage() {
                         </span>
                       </td>
                       <td className="px-5 py-3.5 text-sm font-semibold text-gray-900">
-                        ${expense.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                        {formatBDT(expense.amount)}
                       </td>
                       <td className="px-5 py-3.5 text-sm text-gray-600">{expense.submittedBy}</td>
                       <td className="px-5 py-3.5">
@@ -374,7 +357,7 @@ export default function ExpenseListPage() {
               </div>
               <div>
                 <p className="text-xs text-gray-500">Amount</p>
-                <p className="text-sm font-bold text-gray-900">${viewExpense.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}</p>
+                <p className="text-sm font-bold text-gray-900">{formatBDT(viewExpense.amount)}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500">Category</p>
@@ -430,14 +413,17 @@ export default function ExpenseListPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Amount</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={editExpense.amount}
-                  onChange={(e) => setEditExpense({ ...editExpense, amount: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1a7a4c]/20 focus:border-[#1a7a4c]"
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Amount (৳)</label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">৳</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={editExpense.amount}
+                    onChange={(e) => setEditExpense({ ...editExpense, amount: parseFloat(e.target.value) || 0 })}
+                    className="w-full pl-7 pr-3.5 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1a7a4c]/20 focus:border-[#1a7a4c]"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>

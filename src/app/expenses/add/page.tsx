@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Upload, Save, X } from "lucide-react";
 import { useExpenses } from "@/context/ExpenseContext";
@@ -16,10 +16,14 @@ export default function AddExpensePage() {
     description: "",
     amount: "",
     category: "",
-    date: new Date().toISOString().split("T")[0],
+    date: "",
     submittedBy: "Irfan Hossain",
     notes: "",
   });
+
+  useEffect(() => {
+    setForm((prev) => (prev.date ? prev : { ...prev, date: new Date().toISOString().split("T")[0] }));
+  }, []);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   function validate() {
@@ -87,10 +91,10 @@ export default function AddExpensePage() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Amount (USD) <span className="text-red-500">*</span>
+                Amount (৳) <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">৳</span>
                 <input
                   type="number"
                   step="0.01"

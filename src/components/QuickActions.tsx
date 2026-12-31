@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { Zap, PlusCircle, FileText, Tag, BarChart3, ChevronRight } from "lucide-react";
 
 const actions = [
-  { label: "Add New Expense", icon: <PlusCircle size={18} /> },
-  { label: "Record Reimbursement", icon: <FileText size={18} /> },
-  { label: "Manage Categories", icon: <Tag size={18} /> },
-  { label: "View Reports", icon: <BarChart3 size={18} /> },
+  { label: "Add New Expense", icon: <PlusCircle size={18} />, href: "/expenses/add" },
+  { label: "Record Reimbursement", icon: <FileText size={18} />, href: "/expenses/list" },
+  { label: "Manage Categories", icon: <Tag size={18} />, href: "/expenses/categories" },
+  { label: "View Reports", icon: <BarChart3 size={18} />, href: "/expenses/list" },
 ];
 
 export default function QuickActions() {
@@ -19,8 +20,9 @@ export default function QuickActions() {
 
       <div className="flex flex-col gap-2">
         {actions.map((action) => (
-          <button
+          <Link
             key={action.label}
+            href={action.href}
             className="flex items-center gap-3 p-3 rounded-lg border border-gray-100 hover:border-[#1a7a4c]/30 hover:bg-[#1a7a4c]/5 transition-all group"
           >
             <span className="text-gray-500 group-hover:text-[#1a7a4c] transition-colors">
@@ -30,7 +32,7 @@ export default function QuickActions() {
               {action.label}
             </span>
             <ChevronRight size={16} className="text-gray-300 group-hover:text-[#1a7a4c] transition-colors" />
-          </button>
+          </Link>
         ))}
       </div>
     </div>

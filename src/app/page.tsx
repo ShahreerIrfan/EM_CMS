@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Calendar, ChevronDown } from "lucide-react";
+import { useRouter } from "next/navigation";
 import StatCards from "@/components/StatCards";
 import ExpenseTrendChart from "@/components/ExpenseTrendChart";
 import CategoryChart from "@/components/CategoryChart";
@@ -9,6 +10,8 @@ import RecentExpenses from "@/components/RecentExpenses";
 import PendingApprovals from "@/components/PendingApprovals";
 
 export default function Home() {
+  const router = useRouter();
+
   return (
     <div className="max-w-[1600px] mx-auto">
       <div className="flex items-center justify-between mb-6">
@@ -24,7 +27,10 @@ export default function Home() {
             <span className="text-gray-700">Dec 1, 2026 – Dec 29, 2026</span>
             <ChevronDown size={16} className="text-gray-400" />
           </button>
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-[#1a7a4c] hover:bg-[#145c39] text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
+          <button
+            onClick={() => router.push("/expenses/add")}
+            className="flex items-center gap-2 px-5 py-2.5 bg-[#1a7a4c] hover:bg-[#145c39] text-white rounded-lg transition-colors text-sm font-medium shadow-sm"
+          >
             <Plus size={16} />
             Add Expense
           </button>
