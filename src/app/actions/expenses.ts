@@ -66,12 +66,20 @@ function toExpense(row: {
 }
 
 export async function getInitialData(): Promise<{ categories: Category[]; expenses: Expense[] }> {
+  const session = await getSession();
+
+  const expenseQuery = db.orm.public.Expense
+    .include("category", (c) => c.select("name"))
+    .orderBy((e) => e.date.desc());
+
+  // An employee's client state should only ever hold their own expenses —
+  // never the whole company's — since this is seeded straight into
+  // ExpenseContext, visible to anything running in their browser.
   const [categoryRows, expenseRows] = await Promise.all([
     db.orm.public.Category.orderBy((c) => c.id.asc()).all(),
-    db.orm.public.Expense
-      .include("category", (c) => c.select("name"))
-      .orderBy((e) => e.date.desc())
-      .all(),
+    session?.role === "employee"
+      ? expenseQuery.where((e) => e.employeeId.eq(session.employeeId)).all()
+      : expenseQuery.all(),
   ]);
   return {
     categories: categoryRows.map(toCategory),
@@ -146,8 +154,26 @@ export async function updateExpenseAction(id: string, updates: Partial<Expense>)
 }
 
 export async function deleteExpenseAction(id: string): Promise<void> {
-  await requireAdmin();
-  await db.orm.public.Expense.where({ id: Number(id) }).deleteFirst();
+  const session = await getSession();
+  if (!session) throw new Error("You must be signed in to do this.");
+  const expenseId = Number(id);
+
+  if (session.role === "admin") {
+    await db.orm.public.Expense.where({ id: expenseId }).deleteFirst();
+    return;
+  }
+
+  // An employee may only remove their own expense, and only while it's
+  // still Pending — once an admin has approved or rejected it, it's part
+  // of the audit trail and stays.
+  const expense = await db.orm.public.Expense.where({ id: expenseId }).first();
+  if (!expense || expense.employeeId !== session.employeeId) {
+    throw new Error("Expense not found.");
+  }
+  if (expense.status !== "Pending") {
+    throw new Error("Only a pending expense can be deleted.");
+  }
+  await db.orm.public.Expense.where({ id: expenseId }).deleteFirst();
 }
 
 export async function approveExpenseAction(id: string): Promise<Expense> {
