@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
-import Sidebar from "@/components/Sidebar";
-import TopBar from "@/components/TopBar";
-import { ExpenseProvider } from "@/context/ExpenseContext";
-import { ToastProvider } from "@/components/ui/Toast";
+import AppShell from "@/app/AppShell";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -24,15 +22,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
       <body className="min-h-full bg-[#f5f5f5] font-sans antialiased">
-        <ExpenseProvider>
-          <ToastProvider>
-            <Sidebar />
-            <div className="ml-[250px] min-h-screen flex flex-col">
-              <TopBar />
-              <main className="flex-1 p-6">{children}</main>
-            </div>
-          </ToastProvider>
-        </ExpenseProvider>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-gray-400">Loading…</div>}>
+          <AppShell>{children}</AppShell>
+        </Suspense>
       </body>
     </html>
   );

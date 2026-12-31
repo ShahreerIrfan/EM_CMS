@@ -40,10 +40,10 @@ export default function AddExpensePage() {
     return Object.keys(errs).length === 0;
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!validate()) return;
-    addExpense({
+    await addExpense({
       title: form.title,
       description: form.description,
       amount: parseFloat(form.amount),

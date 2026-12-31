@@ -93,17 +93,17 @@ export default function ExpenseListPage() {
     else { setSortBy(field); setSortOrder("desc"); }
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (deleteId) {
-      deleteExpense(deleteId);
+      await deleteExpense(deleteId);
       showToast("Expense deleted successfully");
       setDeleteId(null);
     }
   }
 
-  function handleEditSave() {
+  async function handleEditSave() {
     if (editExpense) {
-      updateExpense(editExpense.id, editExpense);
+      await updateExpense(editExpense.id, editExpense);
       showToast("Expense updated successfully");
       setEditExpense(null);
     }

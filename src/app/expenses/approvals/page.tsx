@@ -46,14 +46,14 @@ export default function ApprovalsPage() {
     return result.sort((a, b) => b.date.localeCompare(a.date));
   }, [expenses, tab, search]);
 
-  function handleApprove(id: string) {
-    approveExpense(id);
+  async function handleApprove(id: string) {
+    await approveExpense(id);
     showToast("Expense approved successfully!");
   }
 
-  function handleReject() {
+  async function handleReject() {
     if (rejectModal && rejectReason.trim()) {
-      rejectExpense(rejectModal, rejectReason);
+      await rejectExpense(rejectModal, rejectReason);
       showToast("Expense rejected", "error");
       setRejectModal(null);
       setRejectReason("");

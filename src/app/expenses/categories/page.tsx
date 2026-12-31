@@ -50,7 +50,7 @@ export default function CategoriesPage() {
     setModalOpen(true);
   }
 
-  function handleSave() {
+  async function handleSave() {
     const name = form.name.trim();
     if (!name) {
       setFormError("Category name is required");
@@ -63,7 +63,7 @@ export default function CategoriesPage() {
       budget: form.budget ? parseFloat(form.budget) : undefined,
     };
 
-    const ok = editingId ? updateCategory(editingId, payload) : addCategory(payload);
+    const ok = editingId ? await updateCategory(editingId, payload) : await addCategory(payload);
     if (!ok) {
       setFormError("A category with this name already exists");
       return;
@@ -72,9 +72,9 @@ export default function CategoriesPage() {
     setModalOpen(false);
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (!deleteId) return;
-    const ok = deleteCategory(deleteId);
+    const ok = await deleteCategory(deleteId);
     if (!ok) {
       showToast("Cannot delete category with existing expenses", "error");
     } else {
