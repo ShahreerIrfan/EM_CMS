@@ -12,7 +12,7 @@ import {
 import { useExpenses } from "@/context/ExpenseContext";
 import { useToast } from "@/components/ui/Toast";
 import Modal from "@/components/ui/Modal";
-import type { Expense, ExpenseStatus } from "@/types/expense";
+import type { Expense } from "@/types/expense";
 import { formatBDT } from "@/lib/currency";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 

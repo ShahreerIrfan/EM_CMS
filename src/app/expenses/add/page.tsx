@@ -22,6 +22,10 @@ export default function AddExpensePage() {
   });
 
   useEffect(() => {
+    // Deliberately deferred to an effect (not a lazy useState initializer):
+    // reading new Date() during render would bake today's date into the
+    // prerendered static shell (Next.js Cache Components flags this).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setForm((prev) => (prev.date ? prev : { ...prev, date: new Date().toISOString().split("T")[0] }));
   }, []);
   const [errors, setErrors] = useState<Record<string, string>>({});
