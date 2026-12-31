@@ -1,12 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search, Bell, HelpCircle, Building2, ChevronDown, LogOut } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 
 export default function TopBar({ email }: { email: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const initials = email ? email.slice(0, 2).toUpperCase() : "AD";
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpen]);
 
   return (
     <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 sticky top-0 z-40">
@@ -41,7 +53,7 @@ export default function TopBar({ email }: { email: string }) {
           <HelpCircle size={20} className="text-gray-500" />
         </button>
         <div className="w-px h-8 bg-gray-200 mx-1" />
-        <div className="relative">
+        <div className="relative" ref={menuRef}>
           <button
             onClick={() => setMenuOpen((v) => !v)}
             className="flex items-center gap-3 hover:bg-gray-50 rounded-lg p-1.5 pr-3 transition-colors"
@@ -53,13 +65,18 @@ export default function TopBar({ email }: { email: string }) {
               <p className="text-sm font-medium leading-tight max-w-[160px] truncate">{email || "Admin"}</p>
               <p className="text-xs text-gray-500">Admin</p>
             </div>
+            <ChevronDown size={16} className={`text-gray-400 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
           </button>
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50">
+            <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50">
+              <div className="px-4 py-2 border-b border-gray-100">
+                <p className="text-sm font-medium text-gray-900 truncate">{email || "Admin"}</p>
+                <p className="text-xs text-gray-500">Signed in</p>
+              </div>
               <form action={logoutAction}>
                 <button
                   type="submit"
-                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                 >
                   <LogOut size={16} />
                   Sign out
