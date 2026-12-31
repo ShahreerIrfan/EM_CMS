@@ -11,7 +11,6 @@ import {
   ChevronDown,
   ChevronRight,
   Package,
-  PlusCircle,
 } from "lucide-react";
 import { useExpenses } from "@/context/ExpenseContext";
 import { useSession } from "@/context/SessionContext";
@@ -42,7 +41,14 @@ const adminNavItems: NavItem[] = [
 ];
 
 const employeeNavItems: NavItem[] = [
-  { label: "Add Expense", icon: <PlusCircle size={20} />, href: "/expenses/add" },
+  {
+    label: "Expenses",
+    icon: <Receipt size={20} />,
+    children: [
+      { label: "Add Expense", href: "/expenses/add" },
+      { label: "My Expense List", href: "/expenses/mine" },
+    ],
+  },
 ];
 
 export default function Sidebar() {

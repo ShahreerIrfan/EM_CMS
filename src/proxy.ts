@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifySessionToken, SESSION_COOKIE } from "@/lib/session";
 
-const EMPLOYEE_ALLOWED_PATH = "/expenses/add";
+const EMPLOYEE_ALLOWED_PATHS = ["/expenses/add", "/expenses/mine"];
+const EMPLOYEE_DEFAULT_PATH = "/expenses/add";
 
 export function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
@@ -14,8 +15,8 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (session.role === "employee" && request.nextUrl.pathname !== EMPLOYEE_ALLOWED_PATH) {
-    return NextResponse.redirect(new URL(EMPLOYEE_ALLOWED_PATH, request.url));
+  if (session.role === "employee" && !EMPLOYEE_ALLOWED_PATHS.includes(request.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL(EMPLOYEE_DEFAULT_PATH, request.url));
   }
 
   return NextResponse.next();
