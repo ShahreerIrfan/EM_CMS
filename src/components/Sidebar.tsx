@@ -11,8 +11,10 @@ import {
   ChevronDown,
   ChevronRight,
   Package,
+  PlusCircle,
 } from "lucide-react";
 import { useExpenses } from "@/context/ExpenseContext";
+import { useSession } from "@/context/SessionContext";
 
 interface NavItem {
   label: string;
@@ -22,7 +24,7 @@ interface NavItem {
   children?: { label: string; href: string; badge?: number | "dynamic" }[];
 }
 
-const navItems: NavItem[] = [
+const adminNavItems: NavItem[] = [
   { label: "Dashboard", icon: <LayoutDashboard size={20} />, href: "/" },
   {
     label: "Expenses",
@@ -39,9 +41,15 @@ const navItems: NavItem[] = [
   { label: "Settings", icon: <Settings size={20} />, href: "/settings" },
 ];
 
+const employeeNavItems: NavItem[] = [
+  { label: "Add Expense", icon: <PlusCircle size={20} />, href: "/expenses/add" },
+];
+
 export default function Sidebar() {
   const pathname = usePathname();
   const { expenses } = useExpenses();
+  const session = useSession();
+  const navItems = session.role === "employee" ? employeeNavItems : adminNavItems;
 
   const pendingCount = useMemo(
     () => expenses.filter((e) => e.status === "Pending").length,

@@ -49,7 +49,17 @@ There's a single admin account, checked directly against environment variables �
 | `ADMIN_PASSWORD` | The one admin login password (plain text in the env var — keep it out of version control, same as the DB URL) |
 | `SESSION_SECRET` | Random string (`openssl rand -hex 32`) used to sign the login session cookie. Changing it logs everyone out. |
 
-Every route except `/login` is protected by `src/proxy.ts`, which checks a signed, httpOnly session cookie (`src/lib/session.ts`) set by the `loginAction` Server Action (`src/app/actions/auth.ts`) on successful sign-in. There's no password hashing/database — this is intentionally a single shared admin credential, not a multi-user auth system.
+Every route except `/login` is protected by `src/proxy.ts`, which checks a signed, httpOnly session cookie (`src/lib/session.ts`) set by the `loginAction` Server Action (`src/app/actions/auth.ts`) on successful sign-in.
+
+### Employee accounts (second role)
+
+Besides the single env-based admin, there's a DB-backed **Employee** role:
+
+- Only an admin can create/edit/delete employee accounts, from **Employees** in the sidebar (`/employees`). Passwords are hashed with scrypt (`src/lib/password.ts`) and stored in the `Employee` table — never in plain text.
+- An employee logs in with their own email/password at `/login` (the same form as admin — `loginAction` checks the admin env vars first, then falls back to the `Employee` table).
+- `src/proxy.ts` restricts an employee session to `/expenses/add` only; any other URL redirects there. The sidebar also only shows "Add Expense" for that role.
+- An expense an employee submits is linked to their `Employee` row (`Expense.employeeId`) and shows up for the admin on the **Approvals** page exactly like any other expense — there's no separate employee-only expense list.
+- `submittedBy` and `employeeId` on a new expense are always derived from the server-side session, not from the request body, so an employee can't submit on behalf of someone else.
 
 ## Docker
 

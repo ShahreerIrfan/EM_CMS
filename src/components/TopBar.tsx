@@ -3,11 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, Bell, HelpCircle, Building2, ChevronDown, LogOut } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
+import { useSession } from "@/context/SessionContext";
 
-export default function TopBar({ email }: { email: string }) {
+export default function TopBar() {
+  const session = useSession();
+  const displayName = session.role === "employee" ? session.name : session.email;
+  const roleLabel = session.role === "employee" ? "Employee" : "Admin";
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const initials = email ? email.slice(0, 2).toUpperCase() : "AD";
+  const initials = displayName ? displayName.slice(0, 2).toUpperCase() : "AD";
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -62,16 +66,16 @@ export default function TopBar({ email }: { email: string }) {
               {initials}
             </div>
             <div className="text-left">
-              <p className="text-sm font-medium leading-tight max-w-[160px] truncate">{email || "Admin"}</p>
-              <p className="text-xs text-gray-500">Admin</p>
+              <p className="text-sm font-medium leading-tight max-w-[160px] truncate">{displayName}</p>
+              <p className="text-xs text-gray-500">{roleLabel}</p>
             </div>
             <ChevronDown size={16} className={`text-gray-400 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
           </button>
           {menuOpen && (
             <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50">
               <div className="px-4 py-2 border-b border-gray-100">
-                <p className="text-sm font-medium text-gray-900 truncate">{email || "Admin"}</p>
-                <p className="text-xs text-gray-500">Signed in</p>
+                <p className="text-sm font-medium text-gray-900 truncate">{displayName}</p>
+                <p className="text-xs text-gray-500">{roleLabel} · Signed in</p>
               </div>
               <form action={logoutAction}>
                 <button

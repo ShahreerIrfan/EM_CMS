@@ -23,6 +23,18 @@ model Category {
   updatedAt temporal.UpdatedAt
 }
 
+model Employee {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  phone        String?
+  designation  String?
+  expenses     Expense[]
+  createdAt    DateTime  @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
 model Expense {
   id             Int                 @id @default(autoincrement())
   title          String
@@ -37,6 +49,8 @@ model Expense {
   rejectedReason String?
   category       Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   categoryId     Int
+  employee       Employee?           @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  employeeId     Int?
   createdAt      DateTime            @default(now()) @onCreate(now())
   updatedAt      temporal.UpdatedAt
 }

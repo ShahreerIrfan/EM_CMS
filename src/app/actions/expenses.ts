@@ -1,7 +1,21 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { db } from "@/prisma/db";
+import { verifySessionToken, SESSION_COOKIE, type Session } from "@/lib/session";
 import type { Category, Expense, ExpenseStatus } from "@/types/expense";
+
+async function getSession(): Promise<Session | null> {
+  const cookieStore = await cookies();
+  return verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
+}
+
+async function requireAdmin(): Promise<void> {
+  const session = await getSession();
+  if (!session || session.role !== "admin") {
+    throw new Error("Only an admin can do this.");
+  }
+}
 
 function toCategory(row: {
   id: number;
@@ -31,6 +45,7 @@ function toExpense(row: {
   notes: string | null;
   approvedBy: string | null;
   rejectedReason: string | null;
+  employeeId: number | null;
   category: { name: string } | null;
 }): Expense {
   return {
@@ -46,6 +61,7 @@ function toExpense(row: {
     notes: row.notes ?? undefined,
     approvedBy: row.approvedBy ?? undefined,
     rejectedReason: row.rejectedReason ?? undefined,
+    employeeId: row.employeeId !== null ? String(row.employeeId) : undefined,
   };
 }
 
@@ -69,8 +85,18 @@ async function findCategoryIdByName(name: string): Promise<number | null> {
 }
 
 export async function createExpenseAction(input: Omit<Expense, "id">): Promise<Expense> {
+  const session = await getSession();
+  if (!session) throw new Error("You must be signed in to submit an expense.");
+
   const categoryId = await findCategoryIdByName(input.category);
   if (categoryId === null) throw new Error(`Unknown category: ${input.category}`);
+
+  // Identity on an expense is derived from the server-side session, never
+  // trusted from the client payload, so an employee can't submit on behalf
+  // of someone else by editing the request.
+  const submittedBy = session.role === "employee" ? session.name : input.submittedBy;
+  const employeeId = session.role === "employee" ? session.employeeId : null;
+
   const row = await db.orm.public.Expense
     .include("category", (c) => c.select("name"))
     .create({
@@ -79,17 +105,19 @@ export async function createExpenseAction(input: Omit<Expense, "id">): Promise<E
       amount: String(input.amount),
       date: input.date,
       status: input.status,
-      submittedBy: input.submittedBy,
+      submittedBy,
       receipt: input.receipt ?? null,
       notes: input.notes ?? null,
       approvedBy: input.approvedBy ?? null,
       rejectedReason: input.rejectedReason ?? null,
       categoryId,
+      employeeId,
     });
   return toExpense(row);
 }
 
 export async function updateExpenseAction(id: string, updates: Partial<Expense>): Promise<Expense> {
+  await requireAdmin();
   const expenseId = Number(id);
   let categoryId: number | undefined;
   if (updates.category !== undefined) {
@@ -118,19 +146,23 @@ export async function updateExpenseAction(id: string, updates: Partial<Expense>)
 }
 
 export async function deleteExpenseAction(id: string): Promise<void> {
+  await requireAdmin();
   await db.orm.public.Expense.where({ id: Number(id) }).deleteFirst();
 }
 
 export async function approveExpenseAction(id: string): Promise<Expense> {
+  const session = await getSession();
+  if (!session || session.role !== "admin") throw new Error("Only an admin can do this.");
   const row = await db.orm.public.Expense
     .where({ id: Number(id) })
     .include("category", (c) => c.select("name"))
-    .updateFirst({ status: "Approved", approvedBy: "Admin", rejectedReason: null });
+    .updateFirst({ status: "Approved", approvedBy: session.email, rejectedReason: null });
   if (!row) throw new Error(`Expense not found: ${id}`);
   return toExpense(row);
 }
 
 export async function rejectExpenseAction(id: string, reason: string): Promise<Expense> {
+  await requireAdmin();
   const row = await db.orm.public.Expense
     .where({ id: Number(id) })
     .include("category", (c) => c.select("name"))
@@ -140,6 +172,7 @@ export async function rejectExpenseAction(id: string, reason: string): Promise<E
 }
 
 export async function createCategoryAction(input: Omit<Category, "id">): Promise<Category | null> {
+  await requireAdmin();
   const name = input.name.trim();
   const existing = await db.orm.public.Category
     .where((c) => c.name.ilike(name))
@@ -155,6 +188,7 @@ export async function createCategoryAction(input: Omit<Category, "id">): Promise
 }
 
 export async function updateCategoryAction(id: string, updates: Partial<Category>): Promise<Category | null> {
+  await requireAdmin();
   const categoryId = Number(id);
   if (updates.name !== undefined) {
     const nextName = updates.name.trim();
@@ -182,6 +216,7 @@ export async function isCategoryInUseAction(id: string): Promise<boolean> {
 }
 
 export async function deleteCategoryAction(id: string): Promise<boolean> {
+  await requireAdmin();
   const inUse = await isCategoryInUseAction(id);
   if (inUse) return false;
   await db.orm.public.Category.where({ id: Number(id) }).deleteFirst();

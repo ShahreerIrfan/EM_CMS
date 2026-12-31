@@ -21,6 +21,15 @@ export interface Expense {
   notes?: string;
   approvedBy?: string;
   rejectedReason?: string;
+  employeeId?: string;
+}
+
+export interface Employee {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  designation?: string;
 }
 
 export interface ExpenseFilters {

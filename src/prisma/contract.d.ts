@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2eec069a0cb9281e85b9ec06838e58a22bbcec8e4aff9528fe81498fe6504c10'>;
+  StorageHashBase<'feebad024f0dd90b0125a51573234692f5f2f9ac8cbd2ed28540c78fdf261d80'>;
 export type ExecutionHash =
-  ExecutionHashBase<'8a259e8887b26a67d9865d7459ddbae88daeeecee2b5b15b997ee8bc937598bc'>;
+  ExecutionHashBase<'6fcff48ad27a908354f8f70666140416e667643a9f11cfb6e8c6ace791f4dc2b'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -355,6 +355,18 @@ export namespace Models {
     expenses: public_Expense[];
     readonly [RelationKeys]?: 'expenses';
   };
+  export type public_Employee = {
+    createdAt: FieldOutputTypes['public']['Employee']['createdAt'];
+    designation: FieldOutputTypes['public']['Employee']['designation'];
+    email: FieldOutputTypes['public']['Employee']['email'];
+    id: FieldOutputTypes['public']['Employee']['id'];
+    name: FieldOutputTypes['public']['Employee']['name'];
+    passwordHash: FieldOutputTypes['public']['Employee']['passwordHash'];
+    phone: FieldOutputTypes['public']['Employee']['phone'];
+    updatedAt: FieldOutputTypes['public']['Employee']['updatedAt'];
+    expenses: public_Expense[];
+    readonly [RelationKeys]?: 'expenses';
+  };
   export type public_Expense = {
     amount: FieldOutputTypes['public']['Expense']['amount'];
     approvedBy: FieldOutputTypes['public']['Expense']['approvedBy'];
@@ -362,6 +374,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Expense']['createdAt'];
     date: FieldOutputTypes['public']['Expense']['date'];
     description: FieldOutputTypes['public']['Expense']['description'];
+    employeeId: FieldOutputTypes['public']['Expense']['employeeId'];
     id: FieldOutputTypes['public']['Expense']['id'];
     notes: FieldOutputTypes['public']['Expense']['notes'];
     receipt: FieldOutputTypes['public']['Expense']['receipt'];
@@ -371,13 +384,15 @@ export namespace Models {
     title: FieldOutputTypes['public']['Expense']['title'];
     updatedAt: FieldOutputTypes['public']['Expense']['updatedAt'];
     category: public_Category;
-    readonly [RelationKeys]?: 'category';
+    employee: public_Employee | null;
+    readonly [RelationKeys]?: 'category' | 'employee';
   };
 }
 
 export declare const models: {
   public: {
     Category: Models.public_Category;
+    Employee: Models.public_Employee;
     Expense: Models.public_Expense;
   };
 };
@@ -457,6 +472,69 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly Employee: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly designation: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly passwordHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Expense: {
               columns: {
                 readonly amount: {
@@ -494,6 +572,12 @@ type ContractBase = Omit<
                 readonly description: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly employeeId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -564,6 +648,12 @@ type ContractBase = Omit<
                   readonly columns: readonly ['categoryId'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'Expense_employeeId_idx_087dd4a6';
+                  readonly prefix: 'Expense_employeeId_idx';
+                  readonly columns: readonly ['employeeId'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -575,6 +665,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Category';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Expense';
+                    readonly columns: readonly ['employeeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Employee';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -598,6 +700,7 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Category: { readonly namespace: 'public' & NamespaceId; readonly model: 'Category' };
+    readonly Employee: { readonly namespace: 'public' & NamespaceId; readonly model: 'Employee' };
     readonly Expense: { readonly namespace: 'public' & NamespaceId; readonly model: 'Expense' };
   };
   readonly domain: {
@@ -670,6 +773,77 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Employee: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly designation: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly passwordHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly expenses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Expense';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['employeeId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Employee';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly designation: { readonly column: 'designation' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly passwordHash: { readonly column: 'passwordHash' };
+                readonly phone: { readonly column: 'phone' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly Expense: {
             readonly fields: {
               readonly amount: {
@@ -699,6 +873,10 @@ type ContractBase = Omit<
               readonly description: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly employeeId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -750,6 +928,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly employee: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Employee';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['employeeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Expense';
@@ -761,6 +951,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly date: { readonly column: 'date' };
                 readonly description: { readonly column: 'description' };
+                readonly employeeId: { readonly column: 'employeeId' };
                 readonly id: { readonly column: 'id' };
                 readonly notes: { readonly column: 'notes' };
                 readonly receipt: { readonly column: 'receipt' };
@@ -848,6 +1039,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Category';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Employee';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Employee';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

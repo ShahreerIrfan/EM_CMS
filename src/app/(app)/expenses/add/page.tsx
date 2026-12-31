@@ -4,12 +4,15 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Upload, Save, X } from "lucide-react";
 import { useExpenses } from "@/context/ExpenseContext";
+import { useSession } from "@/context/SessionContext";
 import { useToast } from "@/components/ui/Toast";
 
 export default function AddExpensePage() {
   const router = useRouter();
   const { addExpense, categories } = useExpenses();
   const { showToast } = useToast();
+  const session = useSession();
+  const submittedBy = session.role === "employee" ? session.name : session.email;
 
   const [form, setForm] = useState({
     title: "",
@@ -17,7 +20,6 @@ export default function AddExpensePage() {
     amount: "",
     category: "",
     date: "",
-    submittedBy: "Irfan Hossain",
     notes: "",
   });
 
@@ -50,11 +52,15 @@ export default function AddExpensePage() {
       category: form.category,
       date: form.date,
       status: "Pending",
-      submittedBy: form.submittedBy,
+      submittedBy,
       notes: form.notes,
     });
     showToast("Expense added successfully!");
-    router.push("/expenses/list");
+    if (session.role === "employee") {
+      setForm({ title: "", description: "", amount: "", category: "", date: form.date, notes: "" });
+    } else {
+      router.push("/expenses/list");
+    }
   }
 
   function update(field: string, value: string) {
@@ -73,7 +79,9 @@ export default function AddExpensePage() {
 
       <div className="bg-white rounded-xl border border-gray-100 p-6">
         <h1 className="text-xl font-bold text-gray-900 mb-1">Add New Expense</h1>
-        <p className="text-sm text-gray-500 mb-6">Fill in the details below to submit a new expense.</p>
+        <p className="text-sm text-gray-500 mb-6">
+          Fill in the details below to submit a new expense. Submitted by <span className="font-medium text-gray-700">{submittedBy}</span>.
+        </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
